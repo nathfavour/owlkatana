@@ -5,13 +5,13 @@ import {
   HealthCheckError,
 } from '@nestjs/terminus';
 import { CHAIN_GRPC_CLIENT } from '../core/constants/injective.constants';
-import { InjectiveChainGrpcClient } from '../core/interfaces/injective-clients.interface';
+import * as InjectiveClients from '../core/interfaces/injective-clients.interface';
 
 @Injectable()
 export class InjectiveHealthIndicator extends HealthIndicator {
   constructor(
     @Inject(CHAIN_GRPC_CLIENT)
-    private readonly chainClients: InjectiveChainGrpcClient,
+    private readonly chainClients: InjectiveClients.InjectiveChainGrpcClient,
   ) {
     super();
   }
