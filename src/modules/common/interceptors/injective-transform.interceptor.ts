@@ -10,16 +10,16 @@ import { map } from 'rxjs/operators';
 @Injectable()
 export class InjectiveTransformInterceptor implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
-    return next.handle().pipe(map((data) => this.transform(data)));
+    return next.handle().pipe(map((data: unknown) => this.transform(data)));
   }
 
-  private transform(data: any): any {
+  private transform(data: unknown): any {
     if (data === null || data === undefined) {
       return data;
     }
 
     if (Array.isArray(data)) {
-      return data.map((item) => this.transform(item));
+      return data.map((item: unknown) => this.transform(item));
     }
 
     if (typeof data === 'bigint') {
@@ -27,13 +27,14 @@ export class InjectiveTransformInterceptor implements NestInterceptor {
     }
 
     if (typeof data === 'object') {
-      const transformed: any = {};
-      for (const key in data) {
-        if (Object.prototype.hasOwnProperty.call(data, key)) {
+      const transformed: Record<string, any> = {};
+      const obj = data as Record<string, any>;
+      for (const key in obj) {
+        if (Object.prototype.hasOwnProperty.call(obj, key)) {
           // Skip internal protobuf fields or typical "private" fields
           if (key.startsWith('_')) continue;
 
-          transformed[key] = this.transform(data[key]);
+          transformed[key] = this.transform(obj[key]);
         }
       }
       return transformed;

@@ -34,9 +34,9 @@ import {
   InjectiveModuleOptions,
   InjectiveModuleAsyncOptions,
 } from './interfaces/injective-options.interface';
-import { 
-  InjectiveChainGrpcClient, 
-  InjectiveIndexerGrpcClient 
+import {
+  InjectiveChainGrpcClient,
+  InjectiveIndexerGrpcClient,
 } from './interfaces/injective-clients.interface';
 
 @Global()
@@ -130,7 +130,9 @@ export class InjectiveCoreModule {
     return [
       {
         provide: CHAIN_GRPC_CLIENT,
-        useFactory: (options: InjectiveModuleOptions): InjectiveChainGrpcClient => {
+        useFactory: (
+          options: InjectiveModuleOptions,
+        ): InjectiveChainGrpcClient => {
           const endpoints =
             options.endpoints || getNetworkEndpoints(options.network);
           return {
@@ -153,7 +155,9 @@ export class InjectiveCoreModule {
       },
       {
         provide: INDEXER_GRPC_CLIENT,
-        useFactory: (options: InjectiveModuleOptions): InjectiveIndexerGrpcClient => {
+        useFactory: (
+          options: InjectiveModuleOptions,
+        ): InjectiveIndexerGrpcClient => {
           const endpoints =
             options.endpoints || getNetworkEndpoints(options.network);
           return {

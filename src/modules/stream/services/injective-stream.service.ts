@@ -11,17 +11,10 @@ import {
   InjectiveSubscribeOptions,
 } from '../decorators/injective-subscribe.decorator';
 import { INDEXER_GRPC_CLIENT } from '../../core/constants/injective.constants';
-import {
-  IndexerGrpcDerivativesStream,
-  IndexerGrpcSpotStream,
-  IndexerGrpcAccountStream,
-  IndexerGrpcOracleStream,
-} from '@injectivelabs/sdk-ts';
 
 @Injectable()
 export class InjectiveStreamService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(InjectiveStreamService.name);
-  private readonly streams: any[] = [];
 
   constructor(
     private readonly discoveryService: DiscoveryService,
@@ -49,20 +42,24 @@ export class InjectiveStreamService implements OnModuleInit, OnModuleDestroy {
       this.metadataScanner
         .getAllMethodNames(Object.getPrototypeOf(instance))
         .forEach((methodName) => {
-          const methodRef = instance[methodName];
+          const methodRef = (instance as Record<string, any>)[methodName];
           const metadata = this.reflector.get<InjectiveSubscribeOptions>(
             INJECTIVE_SUBSCRIBE_METADATA,
             methodRef,
           );
 
           if (metadata) {
-            this.setupStream(metadata, methodRef.bind(instance));
+            this.setupStream(
+              metadata,
+              (methodRef as (...args: any[]) => any).bind(instance),
+            );
           }
         });
     });
   }
 
   private setupStream(options: InjectiveSubscribeOptions, handler: Function) {
+    void handler;
     this.logger.log(`Setting up stream for topic: ${options.topic}`);
 
     // This is a simplified implementation.

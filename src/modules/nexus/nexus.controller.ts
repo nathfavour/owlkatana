@@ -16,7 +16,7 @@ export class NexusController {
   async getStatus() {
     return {
       message: 'Nexus: Bridging infrastructure data to the interface.',
-      infra: await this.infraService.getSystemStatus(),
+      infra: this.infraService.getSystemStatus(),
       injective: await this.nexusService.getInjectiveStatus(),
     };
   }

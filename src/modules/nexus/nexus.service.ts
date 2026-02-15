@@ -3,12 +3,18 @@ import {
   CHAIN_GRPC_CLIENT,
   INDEXER_GRPC_CLIENT,
 } from '../core/constants/injective.constants';
+import {
+  InjectiveChainGrpcClient,
+  InjectiveIndexerGrpcClient,
+} from '../core/interfaces/injective-clients.interface';
 
 @Injectable()
 export class NexusService {
   constructor(
-    @Inject(CHAIN_GRPC_CLIENT) private readonly chainClients: any,
-    @Inject(INDEXER_GRPC_CLIENT) private readonly indexerClients: any,
+    @Inject(CHAIN_GRPC_CLIENT)
+    private readonly chainClients: InjectiveChainGrpcClient,
+    @Inject(INDEXER_GRPC_CLIENT)
+    private readonly indexerClients: InjectiveIndexerGrpcClient,
   ) {}
 
   async getInjectiveStatus() {

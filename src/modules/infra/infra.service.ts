@@ -8,7 +8,7 @@ export class InfraService implements OnModuleInit {
     this.logger.log('Archon: Infrastructure layer initialized.');
   }
 
-  async getSystemStatus() {
+  getSystemStatus() {
     return {
       uptime: process.uptime(),
       memoryUsage: process.memoryUsage(),
