@@ -2,6 +2,8 @@ import { NestFactory } from '@nestjs/core';
 import { ValidationPipe, Logger } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './app.module';
+import { InjectiveTransformInterceptor } from './modules/common/interceptors/injective-transform.interceptor';
+import { InjectiveExceptionFilter } from './modules/common/filters/injective-exception.filter';
 
 async function bootstrap() {
   const logger = new Logger('Bootstrap');
@@ -9,6 +11,12 @@ async function bootstrap() {
 
   // Global prefix
   app.setGlobalPrefix('api/v1');
+
+  // Global Interceptors
+  app.useGlobalInterceptors(new InjectiveTransformInterceptor());
+
+  // Global Filters
+  app.useGlobalFilters(new InjectiveExceptionFilter());
 
   // Global pipes
   app.useGlobalPipes(

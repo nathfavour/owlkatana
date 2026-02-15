@@ -1,17 +1,24 @@
 import { Controller, Get } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiTags, ApiOperation } from '@nestjs/swagger';
+import { HealthCheckService, HealthCheck, MemoryHealthIndicator } from '@nestjs/terminus';
+import { InjectiveHealthIndicator } from './injective.health';
 
 @ApiTags('Health')
 @Controller('health')
 export class HealthController {
+  constructor(
+    private health: HealthCheckService,
+    private memory: MemoryHealthIndicator,
+    private injective: InjectiveHealthIndicator,
+  ) {}
+
   @Get()
-  @ApiOperation({ summary: 'Check API health status' })
-  @ApiResponse({ status: 200, description: 'API is healthy' })
+  @HealthCheck()
+  @ApiOperation({ summary: 'Check API and Injective infrastructure health status' })
   check() {
-    return {
-      status: 'ok',
-      timestamp: new Date().toISOString(),
-      service: 'owlkatana-api',
-    };
+    return this.health.check([
+      () => this.memory.checkHeap('memory_heap', 150 * 1024 * 1024),
+      () => this.injective.isHealthy('injective_grpc'),
+    ]);
   }
 }
