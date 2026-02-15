@@ -1,5 +1,8 @@
 export abstract class BaseContract {
-  constructor(protected readonly address: string) {}
+  constructor(
+    protected readonly address: string,
+    protected readonly provider: any,
+  ) {}
 
   abstract getAddress(): string;
 }
