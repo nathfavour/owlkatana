@@ -30,4 +30,18 @@ export class NexusService {
       };
     }
   }
+
+  async getMarkets() {
+    const spotMarkets = await this.indexerClients.spot.fetchMarkets();
+    return spotMarkets.map((m) => ({
+      marketId: m.marketId,
+      ticker: m.ticker,
+      baseToken: m.baseToken?.symbol,
+      quoteToken: m.quoteToken?.symbol,
+    }));
+  }
+
+  async getBalance(address: string) {
+    return await this.chainClients.bank.fetchBalances(address);
+  }
 }

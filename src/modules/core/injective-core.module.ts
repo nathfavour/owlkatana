@@ -119,6 +119,16 @@ export class InjectiveCoreModule {
         } as InjectiveIndexerGrpcClient,
       },
       {
+        provide: INDEXER_STREAM_CLIENT,
+        useValue: {
+          spot: new IndexerGrpcSpotStream(endpoints.indexer),
+          derivatives: new IndexerGrpcDerivativesStream(endpoints.indexer),
+          account: new IndexerGrpcAccountStream(endpoints.indexer),
+          oracle: new IndexerGrpcOracleStream(endpoints.indexer),
+          explorer: new IndexerGrpcExplorerStream(endpoints.indexer),
+        } as InjectiveIndexerStreamClient,
+      },
+      {
         provide: MSG_BROADCASTER,
         useFactory: (opts: InjectiveModuleOptions) => {
           if (!opts.privateKey) return null;
@@ -176,6 +186,23 @@ export class InjectiveCoreModule {
             oracle: new IndexerOracleApi(endpoints.indexer),
             spot: new IndexerGrpcSpotApi(endpoints.indexer),
             transaction: new IndexerGrpcTransactionApi(endpoints.indexer),
+          };
+        },
+        inject: [INJECTIVE_MODULE_OPTIONS],
+      },
+      {
+        provide: INDEXER_STREAM_CLIENT,
+        useFactory: (
+          options: InjectiveModuleOptions,
+        ): InjectiveIndexerStreamClient => {
+          const endpoints =
+            options.endpoints || getNetworkEndpoints(options.network);
+          return {
+            spot: new IndexerGrpcSpotStream(endpoints.indexer),
+            derivatives: new IndexerGrpcDerivativesStream(endpoints.indexer),
+            account: new IndexerGrpcAccountStream(endpoints.indexer),
+            oracle: new IndexerGrpcOracleStream(endpoints.indexer),
+            explorer: new IndexerGrpcExplorerStream(endpoints.indexer),
           };
         },
         inject: [INJECTIVE_MODULE_OPTIONS],

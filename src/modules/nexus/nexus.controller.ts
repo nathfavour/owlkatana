@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Param } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { InfraService } from '../infra/infra.service';
 import { NexusService } from './nexus.service';
@@ -19,5 +19,17 @@ export class NexusController {
       infra: this.infraService.getSystemStatus(),
       injective: await this.nexusService.getInjectiveStatus(),
     };
+  }
+
+  @Get('markets')
+  @ApiOperation({ summary: 'Get list of active spot markets' })
+  async getMarkets() {
+    return await this.nexusService.getMarkets();
+  }
+
+  @Get('balance/:address')
+  @ApiOperation({ summary: 'Get bank balances for an address' })
+  async getBalance(@Param('address') address: string) {
+    return await this.nexusService.getBalance(address);
   }
 }
