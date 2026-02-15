@@ -106,7 +106,7 @@ export class InjectiveCoreModule {
         provide: MSG_BROADCASTER,
         useFactory: (opts: InjectiveModuleOptions) => {
           if (!opts.privateKey) return null;
-          return new MsgBroadcaster({
+          return new MsgBroadcasterWithPk({
             network: opts.network,
             privateKey: opts.privateKey,
             endpoints: endpoints,
@@ -163,7 +163,7 @@ export class InjectiveCoreModule {
         useFactory: (options: InjectiveModuleOptions) => {
           if (!options.privateKey) return null;
           const endpoints = options.endpoints || getNetworkEndpoints(options.network);
-          return new MsgBroadcaster({
+          return new MsgBroadcasterWithPk({
             network: options.network,
             privateKey: options.privateKey,
             endpoints: endpoints,
