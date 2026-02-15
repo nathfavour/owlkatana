@@ -1,12 +1,14 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { HealthIndicator, HealthIndicatorResult, HealthCheckError } from '@nestjs/terminus';
+import {
+  HealthIndicator,
+  HealthIndicatorResult,
+  HealthCheckError,
+} from '@nestjs/terminus';
 import { CHAIN_GRPC_CLIENT } from '../core/constants/injective.constants';
 
 @Injectable()
 export class InjectiveHealthIndicator extends HealthIndicator {
-  constructor(
-    @Inject(CHAIN_GRPC_CLIENT) private readonly chainClients: any,
-  ) {
+  constructor(@Inject(CHAIN_GRPC_CLIENT) private readonly chainClients: any) {
     super();
   }
 

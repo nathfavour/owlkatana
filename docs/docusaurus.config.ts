@@ -25,6 +25,8 @@ const config: Config = {
   organizationName: 'nathfavour', // Usually your GitHub org/user name.
   projectName: 'owlkatana', // Usually your repo name.
 
+  trailingSlash: false,
+
   onBrokenLinks: 'warn',
   onBrokenMarkdownLinks: 'warn',
 

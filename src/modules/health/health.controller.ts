@@ -1,6 +1,10 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
-import { HealthCheckService, HealthCheck, MemoryHealthIndicator } from '@nestjs/terminus';
+import {
+  HealthCheckService,
+  HealthCheck,
+  MemoryHealthIndicator,
+} from '@nestjs/terminus';
 import { InjectiveHealthIndicator } from './injective.health';
 
 @ApiTags('Health')
@@ -14,7 +18,9 @@ export class HealthController {
 
   @Get()
   @HealthCheck()
-  @ApiOperation({ summary: 'Check API and Injective infrastructure health status' })
+  @ApiOperation({
+    summary: 'Check API and Injective infrastructure health status',
+  })
   check() {
     return this.health.check([
       () => this.memory.checkHeap('memory_heap', 150 * 1024 * 1024),

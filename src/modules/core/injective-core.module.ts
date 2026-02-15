@@ -1,18 +1,18 @@
 import { DynamicModule, Global, Module, Provider } from '@nestjs/common';
 import { Network, getNetworkEndpoints } from '@injectivelabs/networks';
-import { 
-  ChainGrpcAuctionApi, 
-  ChainGrpcAuthApi, 
-  ChainGrpcBankApi, 
-  ChainGrpcDistributionApi, 
-  ChainGrpcExchangeApi, 
-  ChainGrpcGovApi, 
-  ChainGrpcIbcApi, 
-  ChainGrpcInsuranceFundApi, 
-  ChainGrpcMintApi, 
-  ChainGrpcOracleApi, 
-  ChainGrpcPeggyApi, 
-  ChainGrpcStakingApi, 
+import {
+  ChainGrpcAuctionApi,
+  ChainGrpcAuthApi,
+  ChainGrpcBankApi,
+  ChainGrpcDistributionApi,
+  ChainGrpcExchangeApi,
+  ChainGrpcGovApi,
+  ChainGrpcIbcApi,
+  ChainGrpcInsuranceFundApi,
+  ChainGrpcMintApi,
+  ChainGrpcOracleApi,
+  ChainGrpcPeggyApi,
+  ChainGrpcStakingApi,
   ChainGrpcWasmApi,
   IndexerGrpcDerivativesApi,
   IndexerGrpcExplorerApi,
@@ -22,15 +22,18 @@ import {
   IndexerGrpcSpotApi,
   IndexerGrpcTransactionApi,
   IndexerGrpcAccountApi,
-  MsgBroadcasterWithPk
+  MsgBroadcasterWithPk,
 } from '@injectivelabs/sdk-ts';
-import { 
-  INJECTIVE_MODULE_OPTIONS, 
-  CHAIN_GRPC_CLIENT, 
-  INDEXER_GRPC_CLIENT, 
-  MSG_BROADCASTER 
+import {
+  INJECTIVE_MODULE_OPTIONS,
+  CHAIN_GRPC_CLIENT,
+  INDEXER_GRPC_CLIENT,
+  MSG_BROADCASTER,
 } from './constants/injective.constants';
-import { InjectiveModuleOptions, InjectiveModuleAsyncOptions } from './interfaces/injective-options.interface';
+import {
+  InjectiveModuleOptions,
+  InjectiveModuleAsyncOptions,
+} from './interfaces/injective-options.interface';
 
 @Global()
 @Module({})
@@ -67,7 +70,9 @@ export class InjectiveCoreModule {
     };
   }
 
-  private static createCoreProviders(options: InjectiveModuleOptions): Provider[] {
+  private static createCoreProviders(
+    options: InjectiveModuleOptions,
+  ): Provider[] {
     const endpoints = options.endpoints || getNetworkEndpoints(options.network);
 
     return [
@@ -122,7 +127,8 @@ export class InjectiveCoreModule {
       {
         provide: CHAIN_GRPC_CLIENT,
         useFactory: (options: InjectiveModuleOptions) => {
-          const endpoints = options.endpoints || getNetworkEndpoints(options.network);
+          const endpoints =
+            options.endpoints || getNetworkEndpoints(options.network);
           return {
             auction: new ChainGrpcAuctionApi(endpoints.grpc),
             auth: new ChainGrpcAuthApi(endpoints.grpc),
@@ -144,7 +150,8 @@ export class InjectiveCoreModule {
       {
         provide: INDEXER_GRPC_CLIENT,
         useFactory: (options: InjectiveModuleOptions) => {
-          const endpoints = options.endpoints || getNetworkEndpoints(options.network);
+          const endpoints =
+            options.endpoints || getNetworkEndpoints(options.network);
           return {
             account: new IndexerGrpcAccountApi(endpoints.indexer),
             derivatives: new IndexerGrpcDerivativesApi(endpoints.indexer),
@@ -162,7 +169,8 @@ export class InjectiveCoreModule {
         provide: MSG_BROADCASTER,
         useFactory: (options: InjectiveModuleOptions) => {
           if (!options.privateKey) return null;
-          const endpoints = options.endpoints || getNetworkEndpoints(options.network);
+          const endpoints =
+            options.endpoints || getNetworkEndpoints(options.network);
           return new MsgBroadcasterWithPk({
             network: options.network,
             privateKey: options.privateKey,

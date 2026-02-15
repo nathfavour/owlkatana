@@ -10,9 +10,7 @@ import { map } from 'rxjs/operators';
 @Injectable()
 export class InjectiveTransformInterceptor implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
-    return next.handle().pipe(
-      map((data) => this.transform(data)),
-    );
+    return next.handle().pipe(map((data) => this.transform(data)));
   }
 
   private transform(data: any): any {
@@ -34,7 +32,7 @@ export class InjectiveTransformInterceptor implements NestInterceptor {
         if (Object.prototype.hasOwnProperty.call(data, key)) {
           // Skip internal protobuf fields or typical "private" fields
           if (key.startsWith('_')) continue;
-          
+
           transformed[key] = this.transform(data[key]);
         }
       }

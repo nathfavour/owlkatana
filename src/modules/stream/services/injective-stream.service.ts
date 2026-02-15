@@ -1,9 +1,18 @@
-import { Injectable, OnModuleInit, OnModuleDestroy, Logger, Inject } from '@nestjs/common';
+import {
+  Injectable,
+  OnModuleInit,
+  OnModuleDestroy,
+  Logger,
+  Inject,
+} from '@nestjs/common';
 import { DiscoveryService, MetadataScanner, Reflector } from '@nestjs/core';
-import { INJECTIVE_SUBSCRIBE_METADATA, InjectiveSubscribeOptions } from '../decorators/injective-subscribe.decorator';
+import {
+  INJECTIVE_SUBSCRIBE_METADATA,
+  InjectiveSubscribeOptions,
+} from '../decorators/injective-subscribe.decorator';
 import { INDEXER_GRPC_CLIENT } from '../../core/constants/injective.constants';
-import { 
-  IndexerGrpcDerivativesStream, 
+import {
+  IndexerGrpcDerivativesStream,
   IndexerGrpcSpotStream,
   IndexerGrpcAccountStream,
   IndexerGrpcOracleStream,
@@ -37,31 +46,33 @@ export class InjectiveStreamService implements OnModuleInit, OnModuleDestroy {
         return;
       }
 
-      this.metadataScanner.getAllMethodNames(Object.getPrototypeOf(instance)).forEach((methodName) => {
-        const methodRef = instance[methodName];
-        const metadata = this.reflector.get<InjectiveSubscribeOptions>(
-          INJECTIVE_SUBSCRIBE_METADATA,
-          methodRef,
-        );
+      this.metadataScanner
+        .getAllMethodNames(Object.getPrototypeOf(instance))
+        .forEach((methodName) => {
+          const methodRef = instance[methodName];
+          const metadata = this.reflector.get<InjectiveSubscribeOptions>(
+            INJECTIVE_SUBSCRIBE_METADATA,
+            methodRef,
+          );
 
-        if (metadata) {
-          this.setupStream(metadata, methodRef.bind(instance));
-        }
-      });
+          if (metadata) {
+            this.setupStream(metadata, methodRef.bind(instance));
+          }
+        });
     });
   }
 
   private setupStream(options: InjectiveSubscribeOptions, handler: Function) {
     this.logger.log(`Setting up stream for topic: ${options.topic}`);
-    
-    // This is a simplified implementation. 
+
+    // This is a simplified implementation.
     // In a real scenario, we would map topics to specific Injective stream clients.
-    
+
     // Example for Spot Orderbook Updates
     if (options.topic === 'spot_orderbook_updates') {
       // Logic to initialize IndexerGrpcSpotStream and subscribe
     }
-    
+
     // We'll implement a more robust mapping later.
   }
 }

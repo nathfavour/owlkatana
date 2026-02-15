@@ -40,6 +40,8 @@ async function bootstrap() {
   const port = process.env.PORT || 3000;
   await app.listen(port);
   logger.log(`Application is running on: http://localhost:${port}/api/v1`);
-  logger.log(`Swagger documentation available at: http://localhost:${port}/docs`);
+  logger.log(
+    `Swagger documentation available at: http://localhost:${port}/docs`,
+  );
 }
 bootstrap();

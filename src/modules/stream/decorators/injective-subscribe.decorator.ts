@@ -9,5 +9,5 @@ export interface InjectiveSubscribeOptions {
   subaccountId?: string;
 }
 
-export const InjectiveSubscribe = (options: InjectiveSubscribeOptions) => 
+export const InjectiveSubscribe = (options: InjectiveSubscribeOptions) =>
   SetMetadata(INJECTIVE_SUBSCRIBE_METADATA, options);

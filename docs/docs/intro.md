@@ -1,47 +1,64 @@
----
-sidebar_position: 1
----
+# Owlkatana Introduction
 
-# Tutorial Intro
+**The Gold Standard NestJS Wrapper for the Injective SDK.**
 
-Let's discover **Docusaurus in less than 5 minutes**.
+Owlkatana is a high-performance, modular framework designed to bridge the gap between Injective's powerful gRPC/REST infrastructure and the modern developer experience of NestJS.
 
-## Getting Started
+## 🏗️ Core Architecture
 
-Get started by **creating a new site**.
+Owlkatana follows a strictly modular architecture, leveraging NestJS dependency injection to provide a seamless integration with the Injective Protocol.
 
-Or **try Docusaurus immediately** with **[docusaurus.new](https://docusaurus.new)**.
+### 🧩 Key Modules
 
-### What you'll need
+- **InjectiveCoreModule**: The heart of the system. Provides global access to gRPC and REST clients.
+- **InjectiveStreamModule**: Handles real-time event streaming using the declarative `@InjectiveSubscribe()` pattern.
+- **ContractModule**: Type-safe wrappers for Injective Smart Contracts.
+- **HealthModule**: Deep infrastructure monitoring with `@nestjs/terminus`.
 
-- [Node.js](https://nodejs.org/en/download/) version 20.0 or above:
-  - When installing Node.js, you are recommended to check all checkboxes related to dependencies.
+## 🚀 Getting Started
 
-## Generate a new site
-
-Generate a new Docusaurus site using the **classic template**.
-
-The classic template will automatically be added to your project after you run the command:
+### Installation
 
 ```bash
-npm init docusaurus@latest my-website classic
+pnpm install @injectivelabs/sdk-ts @injectivelabs/networks @injectivelabs/ts-types @injectivelabs/utils @nestjs/terminus bignumber.js
 ```
 
-You can type this command into Command Prompt, Powershell, Terminal, or any other integrated terminal of your code editor.
+### Basic Configuration
 
-The command also installs all necessary dependencies you need to run Docusaurus.
+In your `AppModule`:
 
-## Start your site
+```typescript
+import { InjectiveCoreModule } from './modules/core/injective-core.module';
+import { Network } from '@injectivelabs/networks';
 
-Run the development server:
+@Module({
+  imports: [
+    InjectiveCoreModule.forRoot({
+      network: Network.Testnet,
+    }),
+  ],
+})
+export class AppModule {}
+```
+
+## 📡 Event-Driven Design
+
+Owlkatana introduces a declarative pattern for handling blockchain events:
+
+```typescript
+@InjectiveSubscribe({
+  topic: 'spot_orderbook_updates',
+  marketId: '0x...',
+})
+handleOrderbookUpdate(data: SpotOrderbookUpdate) {
+  // Real-time logic here
+}
+```
+
+## 👁️ Monitoring & Health
+
+Integrated health checks provide insights into gRPC latency and system status:
 
 ```bash
-cd my-website
-npm run start
+GET /api/v1/health
 ```
-
-The `cd` command changes the directory you're working with. In order to work with your newly created Docusaurus site, you'll need to navigate the terminal there.
-
-The `npm run start` command builds your website locally and serves it through a development server, ready for you to view at http://localhost:3000/.
-
-Open `docs/intro.md` (this page) and edit some lines: the site **reloads automatically** and displays your changes.

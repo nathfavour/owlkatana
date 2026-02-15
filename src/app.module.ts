@@ -14,7 +14,8 @@ import { ContractModule } from './modules/contracts/contract.module';
       isGlobal: true,
     }),
     InjectiveCoreModule.forRootAsync({
-      useFactory: (configService: InjectiveConfigService) => configService.createInjectiveOptions(),
+      useFactory: (configService: InjectiveConfigService) =>
+        configService.createInjectiveOptions(),
       inject: [InjectiveConfigService],
     }),
     InjectiveStreamModule,

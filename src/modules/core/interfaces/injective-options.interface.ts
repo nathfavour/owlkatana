@@ -12,6 +12,8 @@ export interface InjectiveModuleOptions {
 }
 
 export interface InjectiveModuleAsyncOptions {
-  useFactory: (...args: any[]) => Promise<InjectiveModuleOptions> | InjectiveModuleOptions;
+  useFactory: (
+    ...args: any[]
+  ) => Promise<InjectiveModuleOptions> | InjectiveModuleOptions;
   inject?: any[];
 }

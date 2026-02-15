@@ -26,7 +26,10 @@ export class InjectiveExceptionFilter implements ExceptionFilter {
       const responseBody = exception.getResponse() as any;
       message = responseBody.message || exception.message;
       code = responseBody.error || 'HTTP_ERROR';
-    } else if (exception.code !== undefined && typeof exception.code === 'number') {
+    } else if (
+      exception.code !== undefined &&
+      typeof exception.code === 'number'
+    ) {
       // Map gRPC error codes to HTTP status codes
       // 5: NOT_FOUND, 3: INVALID_ARGUMENT, 14: UNAVAILABLE, 7: PERMISSION_DENIED
       switch (exception.code) {

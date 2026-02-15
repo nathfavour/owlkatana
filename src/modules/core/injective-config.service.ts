@@ -8,8 +8,11 @@ export class InjectiveConfigService {
   constructor(private configService: ConfigService) {}
 
   createInjectiveOptions(): InjectiveModuleOptions {
-    const network = this.configService.get<string>('INJECTIVE_NETWORK', 'testnet');
-    
+    const network = this.configService.get<string>(
+      'INJECTIVE_NETWORK',
+      'testnet',
+    );
+
     let injectiveNetwork: Network;
     switch (network.toLowerCase()) {
       case 'mainnet':
@@ -28,7 +31,9 @@ export class InjectiveConfigService {
     return {
       network: injectiveNetwork,
       privateKey: this.configService.get<string>('INJECTIVE_PRIVATE_KEY'),
-      ethereumAddress: this.configService.get<string>('INJECTIVE_ETHEREUM_ADDRESS'),
+      ethereumAddress: this.configService.get<string>(
+        'INJECTIVE_ETHEREUM_ADDRESS',
+      ),
     };
   }
 }

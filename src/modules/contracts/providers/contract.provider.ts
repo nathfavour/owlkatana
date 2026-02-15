@@ -3,13 +3,16 @@ import { CHAIN_GRPC_CLIENT } from '../../core/constants/injective.constants';
 
 @Injectable()
 export class InjectiveContractProvider {
-  constructor(
-    @Inject(CHAIN_GRPC_CLIENT) private readonly chainClients: any,
-  ) {}
+  constructor(@Inject(CHAIN_GRPC_CLIENT) private readonly chainClients: any) {}
 
   async getContractState(address: string, query?: any) {
-    const queryData = query ? Buffer.from(JSON.stringify(query)).toString('base64') : '';
-    return await this.chainClients.wasm.fetchSmartContractState(address, queryData);
+    const queryData = query
+      ? Buffer.from(JSON.stringify(query)).toString('base64')
+      : '';
+    return await this.chainClients.wasm.fetchSmartContractState(
+      address,
+      queryData,
+    );
   }
 
   // Helper to decode contract state
