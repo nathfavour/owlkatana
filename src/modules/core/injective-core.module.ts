@@ -1,5 +1,5 @@
 import { DynamicModule, Global, Module, Provider } from '@nestjs/common';
-import { Network, getNetworkEndpoints } from '@injectivelabs/networks';
+import { getNetworkEndpoints } from '@injectivelabs/networks';
 import {
   ChainGrpcAuctionApi,
   ChainGrpcAuthApi,
@@ -34,6 +34,10 @@ import {
   InjectiveModuleOptions,
   InjectiveModuleAsyncOptions,
 } from './interfaces/injective-options.interface';
+import { 
+  InjectiveChainGrpcClient, 
+  InjectiveIndexerGrpcClient 
+} from './interfaces/injective-clients.interface';
 
 @Global()
 @Module({})
@@ -92,7 +96,7 @@ export class InjectiveCoreModule {
           peggy: new ChainGrpcPeggyApi(endpoints.grpc),
           staking: new ChainGrpcStakingApi(endpoints.grpc),
           wasm: new ChainGrpcWasmApi(endpoints.grpc),
-        },
+        } as InjectiveChainGrpcClient,
       },
       {
         provide: INDEXER_GRPC_CLIENT,
@@ -105,7 +109,7 @@ export class InjectiveCoreModule {
           oracle: new IndexerOracleApi(endpoints.indexer),
           spot: new IndexerGrpcSpotApi(endpoints.indexer),
           transaction: new IndexerGrpcTransactionApi(endpoints.indexer),
-        },
+        } as InjectiveIndexerGrpcClient,
       },
       {
         provide: MSG_BROADCASTER,
@@ -126,7 +130,7 @@ export class InjectiveCoreModule {
     return [
       {
         provide: CHAIN_GRPC_CLIENT,
-        useFactory: (options: InjectiveModuleOptions) => {
+        useFactory: (options: InjectiveModuleOptions): InjectiveChainGrpcClient => {
           const endpoints =
             options.endpoints || getNetworkEndpoints(options.network);
           return {
@@ -149,7 +153,7 @@ export class InjectiveCoreModule {
       },
       {
         provide: INDEXER_GRPC_CLIENT,
-        useFactory: (options: InjectiveModuleOptions) => {
+        useFactory: (options: InjectiveModuleOptions): InjectiveIndexerGrpcClient => {
           const endpoints =
             options.endpoints || getNetworkEndpoints(options.network);
           return {

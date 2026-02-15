@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ConfigModule } from '@nestjs/config';
 import { HealthModule } from './modules/health/health.module';
 import { InfraModule } from './modules/infra/infra.module';
 import { NexusModule } from './modules/nexus/nexus.module';
