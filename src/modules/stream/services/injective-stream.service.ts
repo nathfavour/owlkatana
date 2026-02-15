@@ -17,7 +17,9 @@ import type { InjectiveIndexerStreamClient } from '../../core/interfaces/injecti
 export class InjectiveStreamService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(InjectiveStreamService.name);
   private readonly streams = new Map<string, any>();
-  private readonly RECONNECT_INTERVAL = 5000;
+  private readonly retryAttempts = new Map<string, number>();
+  private readonly INITIAL_RECONNECT_INTERVAL = 1000;
+  private readonly MAX_RECONNECT_INTERVAL = 30000;
 
   constructor(
     private readonly discoveryService: DiscoveryService,
@@ -36,6 +38,7 @@ export class InjectiveStreamService implements OnModuleInit, OnModuleDestroy {
       this.closeStream(stream);
     });
     this.streams.clear();
+    this.retryAttempts.clear();
   }
 
   private closeStream(stream: any) {
@@ -83,54 +86,69 @@ export class InjectiveStreamService implements OnModuleInit, OnModuleDestroy {
     this.logger.log(`Setting up stream [${key}] for topic: ${options.topic}`);
 
     const onEndCallback = (err: any) => {
+      const attempts = this.retryAttempts.get(key) || 0;
+      const nextDelay = Math.min(
+        this.INITIAL_RECONNECT_INTERVAL * Math.pow(2, attempts),
+        this.MAX_RECONNECT_INTERVAL,
+      );
+
       this.logger.warn(
-        `Stream [${key}] ended. Reconnecting in ${this.RECONNECT_INTERVAL}ms...`,
+        `Stream [${key}] ended. Reconnecting in ${nextDelay}ms... (Attempt ${attempts + 1})`,
         err,
       );
-      setTimeout(
-        () => this.setupStream(key, options, handler),
-        this.RECONNECT_INTERVAL,
-      );
+
+      this.retryAttempts.set(key, attempts + 1);
+      setTimeout(() => this.setupStream(key, options, handler), nextDelay);
     };
 
     let stream: any;
-    switch (options.topic) {
-      case 'spot_orderbook_updates':
-        stream = this.subscribeToSpotOrderbook(options, handler, onEndCallback);
-        break;
-      case 'spot_trades':
-        stream = this.subscribeToSpotTrades(options, handler, onEndCallback);
-        break;
-      case 'derivative_orderbook_updates':
-        stream = this.subscribeToDerivativeOrderbook(
-          options,
-          handler,
-          onEndCallback,
-        );
-        break;
-      case 'derivative_trades':
-        stream = this.subscribeToDerivativeTrades(
-          options,
-          handler,
-          onEndCallback,
-        );
-        break;
-      case 'account_portfolio':
-        stream = this.subscribeToAccountPortfolio(
-          options,
-          handler,
-          onEndCallback,
-        );
-        break;
-      default:
-        this.logger.warn(`Unsupported stream topic: ${options.topic}`);
-        return;
-    }
+    try {
+      switch (options.topic) {
+        case 'spot_orderbook_updates':
+          stream = this.subscribeToSpotOrderbook(
+            options,
+            handler,
+            onEndCallback,
+          );
+          break;
+        case 'spot_trades':
+          stream = this.subscribeToSpotTrades(options, handler, onEndCallback);
+          break;
+        case 'derivative_orderbook_updates':
+          stream = this.subscribeToDerivativeOrderbook(
+            options,
+            handler,
+            onEndCallback,
+          );
+          break;
+        case 'derivative_trades':
+          stream = this.subscribeToDerivativeTrades(
+            options,
+            handler,
+            onEndCallback,
+          );
+          break;
+        case 'account_portfolio':
+          stream = this.subscribeToAccountPortfolio(
+            options,
+            handler,
+            onEndCallback,
+          );
+          break;
+        default:
+          this.logger.warn(`Unsupported stream topic: ${options.topic}`);
+          return;
+      }
 
-    if (stream) {
-      const oldStream = this.streams.get(key);
-      if (oldStream) this.closeStream(oldStream);
-      this.streams.set(key, stream);
+      if (stream) {
+        this.retryAttempts.set(key, 0); // Reset attempts on success
+        const oldStream = this.streams.get(key);
+        if (oldStream) this.closeStream(oldStream);
+        this.streams.set(key, stream);
+      }
+    } catch (error) {
+      this.logger.error(`Failed to initialize stream [${key}]:`, error);
+      onEndCallback(error);
     }
   }
 
