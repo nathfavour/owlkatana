@@ -22,7 +22,7 @@ import {
   IndexerGrpcSpotApi,
   IndexerGrpcTransactionApi,
   IndexerGrpcAccountApi,
-  MsgBroadcaster
+  MsgBroadcasterWithPk
 } from '@injectivelabs/sdk-ts';
 import { 
   INJECTIVE_MODULE_OPTIONS, 
