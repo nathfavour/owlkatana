@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { HealthModule } from './modules/health/health.module';
 import { InfraModule } from './modules/infra/infra.module';
 import { NexusModule } from './modules/nexus/nexus.module';
@@ -13,6 +14,12 @@ import { ContractModule } from './modules/contracts/contract.module';
     ConfigModule.forRoot({
       isGlobal: true,
     }),
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60,
+        limit: 100,
+      },
+    ]),
     InjectiveCoreModule.forRootAsync({
       useFactory: (configService: InjectiveConfigService) =>
         configService.createInjectiveOptions(),

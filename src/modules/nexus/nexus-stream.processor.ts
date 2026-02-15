@@ -1,9 +1,14 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Inject } from '@nestjs/common';
+import { ClientProxy } from '@nestjs/microservices';
 import { InjectiveSubscribe } from '../stream/decorators/injective-subscribe.decorator';
 
 @Injectable()
 export class NexusStreamProcessor {
   private readonly logger = new Logger(NexusStreamProcessor.name);
+
+  constructor(
+    @Inject('NEXUS_SERVICE') private readonly client: ClientProxy,
+  ) {}
 
   @InjectiveSubscribe({
     topic: 'spot_orderbook_updates',
@@ -12,6 +17,7 @@ export class NexusStreamProcessor {
   })
   handleOrderbookUpdate(data: any) {
     this.logger.log(`Received Orderbook update for ${data.marketId}`);
+    this.client.emit('nexus.orderbook.update', data);
   }
 
   @InjectiveSubscribe({
@@ -19,5 +25,6 @@ export class NexusStreamProcessor {
   })
   handleTradeUpdate(data: any) {
     this.logger.log(`Received Trade update for market: ${data.marketId}`);
+    this.client.emit('nexus.trade.update', data);
   }
 }

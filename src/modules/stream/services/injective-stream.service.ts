@@ -80,6 +80,12 @@ export class InjectiveStreamService implements OnModuleInit, OnModuleDestroy {
       case 'derivative_orderbook_updates':
         this.subscribeToDerivativeOrderbook(options, handler);
         break;
+      case 'derivative_trades':
+        this.subscribeToDerivativeTrades(options, handler);
+        break;
+      case 'account_portfolio':
+        this.subscribeToAccountPortfolio(options, handler);
+        break;
       default:
         this.logger.warn(`Unsupported stream topic: ${options.topic}`);
     }
@@ -119,6 +125,36 @@ export class InjectiveStreamService implements OnModuleInit, OnModuleDestroy {
       marketIds: options.marketIds || (options.marketId ? [options.marketId] : []),
       callback: (data: any) => handler(data),
       onEndCallback: (err: any) => this.logger.error('Derivative Orderbook Stream ended', err),
+    });
+
+    this.streams.push(stream);
+  }
+
+  private subscribeToDerivativeTrades(
+    options: InjectiveSubscribeOptions,
+    handler: Function,
+  ) {
+    const stream = this.streamClients.derivatives.streamTrades({
+      marketIds: options.marketIds || (options.marketId ? [options.marketId] : []),
+      callback: (data: any) => handler(data),
+      onEndCallback: (err: any) => this.logger.error('Derivative Trades Stream ended', err),
+    });
+
+    this.streams.push(stream);
+  }
+
+  private subscribeToAccountPortfolio(
+    options: InjectiveSubscribeOptions,
+    handler: Function,
+  ) {
+    if (!options.subaccountId) {
+      this.logger.error('subaccountId is required for account_portfolio topic');
+      return;
+    }
+    const stream = this.streamClients.account.streamSubaccountBalance({
+      subaccountId: options.subaccountId,
+      callback: (data: any) => handler(data),
+      onEndCallback: (err: any) => this.logger.error('Account Portfolio Stream ended', err),
     });
 
     this.streams.push(stream);

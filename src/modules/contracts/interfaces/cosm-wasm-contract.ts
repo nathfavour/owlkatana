@@ -6,7 +6,7 @@ export class CosmWasmContract extends BaseContract {
     address: string,
     protected readonly provider: InjectiveContractProvider,
   ) {
-    super(address);
+    super(address, provider);
   }
 
   getAddress(): string {
