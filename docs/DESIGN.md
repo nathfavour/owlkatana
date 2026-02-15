@@ -100,13 +100,56 @@ export class InjectiveContractProvider {
 }
 ```
 
-## 8. Query Simulation
+## 9. Response Consistency Guide
 
-Design an endpoint that uses `simulate` to provide dry-run results.
+To ensure a "Gold Standard" DX, all API responses must follow a consistent format.
+
+### Standard Response Structure
 
 ```typescript
-@Post('simulate')
-async simulateTransaction(@Body() tx: any) {
-  return this.injectiveService.simulate(tx);
+{
+  "success": boolean,
+  "data"?: T,
+  "error"?: {
+    "code": string,
+    "message": string,
+    "details"?: any
+  },
+  "metadata": {
+    "timestamp": string,
+    "latency": number
+  }
+}
+```
+
+### Error Mapping
+
+Injective gRPC errors must be mapped to standard HTTP status codes:
+- `NOT_FOUND` -> `404 Not Found`
+- `INVALID_ARGUMENT` -> `400 Bad Request`
+- `UNAVAILABLE` -> `503 Service Unavailable`
+- `PERMISSION_DENIED` -> `403 Forbidden`
+
+## 10. Benchmark Template: Round-Trip Latency
+
+Monitoring the performance of the NestJS -> Injective Chain-API path is critical.
+
+### Latency Measurement Points
+
+1. **Client Request**: Time when the request hits Owlkatana.
+2. **gRPC Call**: Time spent waiting for Injective node response.
+3. **Transformation**: Time taken to parse and transform the response.
+4. **Total Round-Trip**: The total time from request to response.
+
+### Benchmark Log Format
+
+```json
+{
+  "endpoint": "/v1/spot/markets",
+  "method": "GET",
+  "grpc_latency_ms": 45,
+  "transformation_ms": 2,
+  "total_latency_ms": 52,
+  "timestamp": "2026-02-15T10:00:00Z"
 }
 ```
