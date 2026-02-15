@@ -75,7 +75,7 @@ export class InjectiveCoreModule {
 
     return {
       module: InjectiveCoreModule,
-      imports: [],
+      imports: options.imports || [],
       providers: [optionsProvider, ...coreProviders],
       exports: [optionsProvider, ...coreProviders],
     };

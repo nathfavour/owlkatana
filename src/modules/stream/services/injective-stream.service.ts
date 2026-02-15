@@ -16,7 +16,8 @@ import type { InjectiveIndexerStreamClient } from '../../core/interfaces/injecti
 @Injectable()
 export class InjectiveStreamService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(InjectiveStreamService.name);
-  private readonly streams: any[] = [];
+  private readonly streams = new Map<string, any>();
+  private readonly RECONNECT_INTERVAL = 5000;
 
   constructor(
     private readonly discoveryService: DiscoveryService,
@@ -32,12 +33,17 @@ export class InjectiveStreamService implements OnModuleInit, OnModuleDestroy {
 
   onModuleDestroy() {
     this.streams.forEach((stream) => {
-      if (stream && typeof stream.unsubscribe === 'function') {
-        stream.unsubscribe();
-      } else if (stream && typeof stream.cancel === 'function') {
-        stream.cancel();
-      }
+      this.closeStream(stream);
     });
+    this.streams.clear();
+  }
+
+  private closeStream(stream: any) {
+    if (stream && typeof stream.unsubscribe === 'function') {
+      stream.unsubscribe();
+    } else if (stream && typeof stream.cancel === 'function') {
+      stream.cancel();
+    }
   }
 
   private explore() {
@@ -58,7 +64,9 @@ export class InjectiveStreamService implements OnModuleInit, OnModuleDestroy {
           );
 
           if (metadata) {
+            const streamKey = `${instance.constructor.name}.${methodName}`;
             this.setupStream(
+              streamKey,
               metadata,
               (methodRef as (...args: any[]) => any).bind(instance),
             );
@@ -67,96 +75,130 @@ export class InjectiveStreamService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
-  private setupStream(options: InjectiveSubscribeOptions, handler: Function) {
-    this.logger.log(`Setting up stream for topic: ${options.topic}`);
+  private setupStream(
+    key: string,
+    options: InjectiveSubscribeOptions,
+    handler: Function,
+  ) {
+    this.logger.log(`Setting up stream [${key}] for topic: ${options.topic}`);
 
+    const onEndCallback = (err: any) => {
+      this.logger.warn(
+        `Stream [${key}] ended. Reconnecting in ${this.RECONNECT_INTERVAL}ms...`,
+        err,
+      );
+      setTimeout(
+        () => this.setupStream(key, options, handler),
+        this.RECONNECT_INTERVAL,
+      );
+    };
+
+    let stream: any;
     switch (options.topic) {
       case 'spot_orderbook_updates':
-        this.subscribeToSpotOrderbook(options, handler);
+        stream = this.subscribeToSpotOrderbook(options, handler, onEndCallback);
         break;
       case 'spot_trades':
-        this.subscribeToSpotTrades(options, handler);
+        stream = this.subscribeToSpotTrades(options, handler, onEndCallback);
         break;
       case 'derivative_orderbook_updates':
-        this.subscribeToDerivativeOrderbook(options, handler);
+        stream = this.subscribeToDerivativeOrderbook(
+          options,
+          handler,
+          onEndCallback,
+        );
         break;
       case 'derivative_trades':
-        this.subscribeToDerivativeTrades(options, handler);
+        stream = this.subscribeToDerivativeTrades(
+          options,
+          handler,
+          onEndCallback,
+        );
         break;
       case 'account_portfolio':
-        this.subscribeToAccountPortfolio(options, handler);
+        stream = this.subscribeToAccountPortfolio(
+          options,
+          handler,
+          onEndCallback,
+        );
         break;
       default:
         this.logger.warn(`Unsupported stream topic: ${options.topic}`);
+        return;
+    }
+
+    if (stream) {
+      const oldStream = this.streams.get(key);
+      if (oldStream) this.closeStream(oldStream);
+      this.streams.set(key, stream);
     }
   }
 
   private subscribeToSpotOrderbook(
     options: InjectiveSubscribeOptions,
     handler: Function,
+    onEndCallback: (err: any) => void,
   ) {
-    const stream = this.streamClients.spot.streamOrderbook({
-      marketIds: options.marketIds || (options.marketId ? [options.marketId] : []),
+    return this.streamClients.spot.streamOrderbook({
+      marketIds:
+        options.marketIds || (options.marketId ? [options.marketId] : []),
       callback: (data: any) => handler(data),
-      onEndCallback: (err: any) => this.logger.error('Spot Orderbook Stream ended', err),
+      onEndCallback,
     });
-
-    this.streams.push(stream);
   }
 
   private subscribeToSpotTrades(
     options: InjectiveSubscribeOptions,
     handler: Function,
+    onEndCallback: (err: any) => void,
   ) {
-    const stream = this.streamClients.spot.streamTrades({
-      marketIds: options.marketIds || (options.marketId ? [options.marketId] : []),
+    return this.streamClients.spot.streamTrades({
+      marketIds:
+        options.marketIds || (options.marketId ? [options.marketId] : []),
       callback: (data: any) => handler(data),
-      onEndCallback: (err: any) => this.logger.error('Spot Trades Stream ended', err),
+      onEndCallback,
     });
-
-    this.streams.push(stream);
   }
 
   private subscribeToDerivativeOrderbook(
     options: InjectiveSubscribeOptions,
     handler: Function,
+    onEndCallback: (err: any) => void,
   ) {
-    const stream = this.streamClients.derivatives.streamOrderbooksV2({
-      marketIds: options.marketIds || (options.marketId ? [options.marketId] : []),
+    return this.streamClients.derivatives.streamOrderbooksV2({
+      marketIds:
+        options.marketIds || (options.marketId ? [options.marketId] : []),
       callback: (data: any) => handler(data),
-      onEndCallback: (err: any) => this.logger.error('Derivative Orderbook Stream ended', err),
+      onEndCallback,
     });
-
-    this.streams.push(stream);
   }
 
   private subscribeToDerivativeTrades(
     options: InjectiveSubscribeOptions,
     handler: Function,
+    onEndCallback: (err: any) => void,
   ) {
-    const stream = this.streamClients.derivatives.streamTrades({
-      marketIds: options.marketIds || (options.marketId ? [options.marketId] : []),
+    return this.streamClients.derivatives.streamTrades({
+      marketIds:
+        options.marketIds || (options.marketId ? [options.marketId] : []),
       callback: (data: any) => handler(data),
-      onEndCallback: (err: any) => this.logger.error('Derivative Trades Stream ended', err),
+      onEndCallback,
     });
-
-    this.streams.push(stream);
   }
 
   private subscribeToAccountPortfolio(
     options: InjectiveSubscribeOptions,
     handler: Function,
+    onEndCallback: (err: any) => void,
   ) {
     if (!options.subaccountId) {
       this.logger.error('subaccountId is required for account_portfolio topic');
-      return;
+      return null;
     }
-    const stream = this.streamClients.account.streamSubaccountBalance({
+    return this.streamClients.account.streamSubaccountBalance({
       subaccountId: options.subaccountId,
       callback: (data: any) => handler(data),
-      onEndCallback: (err: any) => this.logger.error('Account Portfolio Stream ended', err),
+      onEndCallback,
     });
-
-    this.streams.push(stream);
   }
 }

@@ -1,3 +1,4 @@
+import { ModuleMetadata } from '@nestjs/common';
 import { Network } from '@injectivelabs/networks';
 
 export interface InjectiveModuleOptions {
@@ -11,7 +12,8 @@ export interface InjectiveModuleOptions {
   ethereumAddress?: string;
 }
 
-export interface InjectiveModuleAsyncOptions {
+export interface InjectiveModuleAsyncOptions
+  extends Pick<ModuleMetadata, 'imports'> {
   useFactory: (
     ...args: any[]
   ) => Promise<InjectiveModuleOptions> | InjectiveModuleOptions;

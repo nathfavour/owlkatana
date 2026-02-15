@@ -1,5 +1,5 @@
 import { Injectable, ExecutionContext } from '@nestjs/common';
-import { ThrottlerGuard, ThrottlerOptions } from '@nestjs/throttler';
+import { ThrottlerGuard, ThrottlerException } from '@nestjs/throttler';
 
 @Injectable()
 export class InjectiveThrottlerGuard extends ThrottlerGuard {
@@ -17,6 +17,6 @@ export class InjectiveThrottlerGuard extends ThrottlerGuard {
     context: ExecutionContext,
     throttlerLimitDetail: any,
   ): Promise<void> {
-    throw new Error('Rate limit exceeded. Please upgrade your API key for higher throughput.');
+    throw new ThrottlerException('Rate limit exceeded. Please upgrade your API key for higher throughput.');
   }
 }

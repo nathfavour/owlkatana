@@ -7,6 +7,47 @@ import {
   INDEXER_STREAM_CLIENT,
 } from './constants/injective.constants';
 
+jest.mock('@injectivelabs/networks', () => ({
+  getNetworkEndpoints: jest.fn().mockReturnValue({
+    grpc: 'grpc',
+    indexer: 'indexer',
+    rest: 'rest',
+  }),
+  Network: {
+    Testnet: 'testnet',
+  },
+}));
+
+jest.mock('@injectivelabs/sdk-ts', () => ({
+  ChainGrpcAuctionApi: jest.fn(),
+  ChainGrpcAuthApi: jest.fn(),
+  ChainGrpcBankApi: jest.fn(),
+  ChainGrpcDistributionApi: jest.fn(),
+  ChainGrpcExchangeApi: jest.fn(),
+  ChainGrpcGovApi: jest.fn(),
+  ChainGrpcIbcApi: jest.fn(),
+  ChainGrpcInsuranceFundApi: jest.fn(),
+  ChainGrpcMintApi: jest.fn(),
+  ChainGrpcOracleApi: jest.fn(),
+  ChainGrpcPeggyApi: jest.fn(),
+  ChainGrpcStakingApi: jest.fn(),
+  ChainGrpcWasmApi: jest.fn(),
+  IndexerGrpcDerivativesApi: jest.fn(),
+  IndexerGrpcExplorerApi: jest.fn(),
+  IndexerGrpcInsuranceFundApi: jest.fn(),
+  IndexerGrpcMetaApi: jest.fn(),
+  IndexerGrpcOracleApi: jest.fn(),
+  IndexerGrpcSpotApi: jest.fn(),
+  IndexerGrpcTransactionApi: jest.fn(),
+  IndexerGrpcAccountApi: jest.fn(),
+  IndexerGrpcSpotStream: jest.fn(),
+  IndexerGrpcDerivativesStream: jest.fn(),
+  IndexerGrpcAccountStream: jest.fn(),
+  IndexerGrpcOracleStream: jest.fn(),
+  IndexerGrpcExplorerStream: jest.fn(),
+  MsgBroadcasterWithPk: jest.fn(),
+}));
+
 describe('InjectiveCoreModule', () => {
   let module: TestingModule;
 
