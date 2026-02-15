@@ -22,12 +22,18 @@ import {
   IndexerGrpcSpotApi,
   IndexerGrpcTransactionApi,
   IndexerGrpcAccountApi,
+  IndexerGrpcSpotStream,
+  IndexerGrpcDerivativesStream,
+  IndexerGrpcAccountStream,
+  IndexerGrpcOracleStream,
+  IndexerGrpcExplorerStream,
   MsgBroadcasterWithPk,
 } from '@injectivelabs/sdk-ts';
 import {
   INJECTIVE_MODULE_OPTIONS,
   CHAIN_GRPC_CLIENT,
   INDEXER_GRPC_CLIENT,
+  INDEXER_STREAM_CLIENT,
   MSG_BROADCASTER,
 } from './constants/injective.constants';
 import {
@@ -37,6 +43,7 @@ import {
 import {
   InjectiveChainGrpcClient,
   InjectiveIndexerGrpcClient,
+  InjectiveIndexerStreamClient,
 } from './interfaces/injective-clients.interface';
 
 @Global()

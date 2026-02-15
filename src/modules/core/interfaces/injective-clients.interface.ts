@@ -20,6 +20,11 @@ import {
   IndexerGrpcSpotApi,
   IndexerGrpcTransactionApi,
   IndexerGrpcAccountApi,
+  IndexerGrpcSpotStream,
+  IndexerGrpcDerivativesStream,
+  IndexerGrpcAccountStream,
+  IndexerGrpcOracleStream,
+  IndexerGrpcExplorerStream,
 } from '@injectivelabs/sdk-ts';
 
 export interface InjectiveChainGrpcClient {
@@ -47,4 +52,12 @@ export interface InjectiveIndexerGrpcClient {
   oracle: IndexerGrpcOracleApi;
   spot: IndexerGrpcSpotApi;
   transaction: IndexerGrpcTransactionApi;
+}
+
+export interface InjectiveIndexerStreamClient {
+  spot: IndexerGrpcSpotStream;
+  derivatives: IndexerGrpcDerivativesStream;
+  account: IndexerGrpcAccountStream;
+  oracle: IndexerGrpcOracleStream;
+  explorer: IndexerGrpcExplorerStream;
 }
