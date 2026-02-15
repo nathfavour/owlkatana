@@ -1,20 +1,23 @@
 import { Module } from '@nestjs/common';
-import { ClientsModule, Transport } from '@nestjs/microservices';
+import { ClientsModule } from '@nestjs/microservices';
 import { NexusController } from './nexus.controller';
 import { NexusService } from './nexus.service';
 import { InfraModule } from '../infra/infra.module';
 import { NexusStreamProcessor } from './nexus-stream.processor';
+import { InjectiveConfigModule } from '../core/injective-config.module';
+import { InjectiveConfigService } from '../core/injective-config.service';
 
 @Module({
   imports: [
     InfraModule,
-    ClientsModule.register([
+    InjectiveConfigModule,
+    ClientsModule.registerAsync([
       {
         name: 'NEXUS_SERVICE',
-        transport: Transport.TCP, // Default for local demo, can be NATS/Redis
-        options: {
-          port: 8888,
-        },
+        imports: [InjectiveConfigModule],
+        useFactory: (configService: InjectiveConfigService) =>
+          configService.getMicroserviceOptions(),
+        inject: [InjectiveConfigService],
       },
     ]),
   ],

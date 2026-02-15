@@ -65,6 +65,9 @@ describe('App (e2e)', () => {
         spot: {
           fetchMarkets: jest.fn().mockResolvedValue([]),
         },
+        meta: {
+          fetchPing: jest.fn().mockResolvedValue({}),
+        },
       })
       .overrideProvider(INDEXER_STREAM_CLIENT)
       .useValue({
