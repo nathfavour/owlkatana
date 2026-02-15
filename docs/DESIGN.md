@@ -130,26 +130,20 @@ Injective gRPC errors must be mapped to standard HTTP status codes:
 - `UNAVAILABLE` -> `503 Service Unavailable`
 - `PERMISSION_DENIED` -> `403 Forbidden`
 
-## 10. Benchmark Template: Round-Trip Latency
+## 11. Proposed Directory Structure
 
-Monitoring the performance of the NestJS -> Injective Chain-API path is critical.
+To support the modular architecture, the following directory structure is recommended:
 
-### Latency Measurement Points
-
-1. **Client Request**: Time when the request hits Owlkatana.
-2. **gRPC Call**: Time spent waiting for Injective node response.
-3. **Transformation**: Time taken to parse and transform the response.
-4. **Total Round-Trip**: The total time from request to response.
-
-### Benchmark Log Format
-
-```json
-{
-  "endpoint": "/v1/spot/markets",
-  "method": "GET",
-  "grpc_latency_ms": 45,
-  "transformation_ms": 2,
-  "total_latency_ms": 52,
-  "timestamp": "2026-02-15T10:00:00Z"
-}
+```text
+src/
+├── app.module.ts
+├── main.ts
+└── modules/
+    ├── core/              # InjectiveCoreModule (Global, gRPC/REST clients)
+    ├── stream/            # InjectiveStreamModule (Decorators & gRPC Streams)
+    ├── contracts/         # ContractModule (Type-safe wrappers for CosmWasm)
+    ├── common/            # Interceptors, Guards, Pipes, Filters
+    ├── indexer/           # High-throughput indexing microservice logic
+    ├── health/            # Terminus health checks
+    └── api/               # Nexus & other public-facing controllers
 ```
